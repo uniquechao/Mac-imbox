@@ -2,7 +2,7 @@
 
 See the combined unread count for your messaging apps in the Mac menu bar. Click to choose an app, or right-click to open the first one with unread messages.
 
-**[Download Mac-imbox v1.16](https://github.com/uniquechao/Mac-imbox/releases/download/v1.16/Mac-imbox-1.16-universal.dmg)** · [中文指南](README.md) · [All releases](https://github.com/uniquechao/Mac-imbox/releases)
+**[Download Mac-imbox v1.16.1](https://github.com/uniquechao/Mac-imbox/releases/download/v1.16.1/Mac-imbox-1.16.1-universal.dmg)** · [中文指南](README.md) · [All releases](https://github.com/uniquechao/Mac-imbox/releases)
 
 For macOS 14 or later on Apple silicon and Intel Macs.
 
@@ -77,7 +77,7 @@ To enable an app’s Dock badge, check **Allow notifications** and **Badge appli
 <details>
 <summary>Why does macOS say it cannot verify the developer?</summary>
 
-Version 1.16 is ad-hoc signed and has not been notarized by Apple. The [release page](https://github.com/uniquechao/Mac-imbox/releases/tag/v1.16) includes the DMG and its SHA-256 checksum.
+Version 1.16.1 is ad-hoc signed and has not been notarized by Apple. The [release page](https://github.com/uniquechao/Mac-imbox/releases/tag/v1.16.1) includes the DMG and its SHA-256 checksum.
 
 </details>
 

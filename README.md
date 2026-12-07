@@ -2,7 +2,7 @@
 
 在 Mac 菜单栏看一眼，就知道几个聊天应用一共有多少条未读。左键展开选应用，右键直接打开第一个有未读的应用。
 
-**[下载 Mac-imbox v1.16](https://github.com/uniquechao/Mac-imbox/releases/download/v1.16/Mac-imbox-1.16-universal.dmg)** · [English guide](README.en.md) · [所有版本](https://github.com/uniquechao/Mac-imbox/releases)
+**[下载 Mac-imbox v1.16.1](https://github.com/uniquechao/Mac-imbox/releases/download/v1.16.1/Mac-imbox-1.16.1-universal.dmg)** · [English guide](README.en.md) · [所有版本](https://github.com/uniquechao/Mac-imbox/releases)
 
 适用于 macOS 14 及以上，支持 Apple 芯片和 Intel Mac。
 
@@ -77,7 +77,7 @@
 <details>
 <summary>首次打开时，为什么 macOS 提示无法验证开发者？</summary>
 
-v1.16 使用临时签名，未经 Apple 公证。可以在[版本页面](https://github.com/uniquechao/Mac-imbox/releases/tag/v1.16)找到安装包和 SHA-256 校验文件。
+v1.16.1 使用临时签名，未经 Apple 公证。可以在[版本页面](https://github.com/uniquechao/Mac-imbox/releases/tag/v1.16.1)找到安装包和 SHA-256 校验文件。
 
 </details>
 
