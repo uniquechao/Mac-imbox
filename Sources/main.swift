@@ -169,16 +169,14 @@ final class Board: ObservableObject {
             var failed = [Entry]()
             var reasons = [String]()
             for entry in selection {
-                do { _ = try MenuVisibility.set(entry, visible: removing) }
+                do { try MenuVisibility.set(entry, visible: removing) }
                 catch { failed.append(entry); reasons.append(entry.name + " · " + error.localizedDescription) }
             }
             DispatchQueue.main.async {
                 finish()
-                for entry in selection where !failed.contains(entry) { self.pending.removeValue(forKey: entry.id) }
-                if removing, failed.isEmpty {
-                    self.entries.removeAll { $0.id == selection[0].id }
-
-                }
+                let completed = Set(selection.filter { !failed.contains($0) }.map(\.id))
+                for id in completed { self.pending.removeValue(forKey: id) }
+                if removing { self.entries.removeAll { completed.contains($0.id) } }
                 if !failed.isEmpty {
                     self.error = "未能确认菜单栏开关：" + reasons.joined(separator: "、")
                     NSLog("%@", self.error)
@@ -405,7 +403,14 @@ struct Panel: View {
                 Button("登录时启动等待批准 · 打开登录项设置") { SMAppService.openSystemSettingsLoginItems() }
             }
             if !board.importNote.isEmpty { Text(board.importNote).font(.caption).foregroundStyle(.secondary) }
-            if !board.error.isEmpty { Text(board.error).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            if !board.error.isEmpty {
+                HStack(alignment: .top) {
+                    Text(board.error).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button { board.error = "" } label: { Image(systemName: "xmark") }
+                        .buttonStyle(.borderless).accessibilityLabel("关闭提示")
+                }
+            }
             }
         }.disabled(board.syncing).padding(12).frame(width: 280)
     }

@@ -38,34 +38,39 @@ enum MenuVisibility {
         var errorDescription: String? {
             switch self {
             case .permission: return "请在辅助功能中允许消息板"
-            case .control: return "系统菜单栏设置中未找到唯一匹配的开关"
+            case .control: return "未能读取系统菜单栏设置"
             case .verification: return "系统未确认开关已更改"
             }
         }
     }
-    private static func switches(_ node: AXUIElement, named names: Set<String>, depth: Int = 0) -> [AXUIElement] {
-        if attribute(node, kAXSubroleAttribute) as? String == "AXSwitch",
-           let label = attribute(node, kAXTitleUIElementAttribute),
-           CFGetTypeID(label) == AXUIElementGetTypeID(),
-           let name = attribute(label as! AXUIElement, kAXValueAttribute) as? String, names.contains(name) {
-            return [node]
-        }
+    private static func switches(_ node: AXUIElement, depth: Int = 0) -> [AXUIElement] {
+        if attribute(node, kAXSubroleAttribute) as? String == "AXSwitch" { return [node] }
         guard depth < 32 else { return [] }
         return (attribute(node, kAXChildrenAttribute) as? [AXUIElement] ?? []).flatMap {
-            switches($0, named: names, depth: depth + 1)
+            switches($0, depth: depth + 1)
         }
     }
-    private static func lookup(_ names: Set<String>) -> AXUIElement? {
-        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.systempreferences").first else { return nil }
+    private enum Lookup {
+        case unavailable, noUniqueMatch, found(AXUIElement)
+    }
+    private static func lookup(_ names: Set<String>) -> Lookup {
+        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: settingsID).first else { return .unavailable }
         let root = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(root, 0.5)
         let windows = attribute(root, kAXWindowsAttribute) as? [AXUIElement] ?? []
-        let matches = windows.filter { menuTitles.contains(attribute($0, kAXTitleAttribute) as? String ?? "") }
-            .flatMap { switches($0, named: names) }
-        return matches.count == 1 ? matches[0] : nil
+        let controls = windows.filter { menuTitles.contains(attribute($0, kAXTitleAttribute) as? String ?? "") }
+            .flatMap { switches($0) }
+        guard !controls.isEmpty else { return .unavailable }
+        let matches = controls.filter { control in
+            guard let label = attribute(control, kAXTitleUIElementAttribute),
+                  CFGetTypeID(label) == AXUIElementGetTypeID(),
+                  let name = attribute(label as! AXUIElement, kAXValueAttribute) as? String else { return false }
+            return names.contains(name)
+        }
+        guard matches.count == 1, let match = matches.first else { return .noUniqueMatch }
+        return .found(match)
     }
-    @discardableResult
-    static func set(_ entry: Entry, visible: Bool) throws -> Bool {
+    static func set(_ entry: Entry, visible: Bool) throws {
         guard AXIsProcessTrusted() else { throw Failure.permission }
         let translations = ["com.electron.lark":"飞书","5ZSL2CJU2T.com.dingtalk.mac":"钉钉",
                             "com.tencent.xinWeChat":"微信","com.tencent.WeWorkMac":"企业微信"]
@@ -83,9 +88,11 @@ enum MenuVisibility {
         let deadline = Date().addingTimeInterval(8)
         var pressed = false
         var retriedOpen = false
+        var result: Lookup = .unavailable
         repeat {
-            if let control = lookup(names), let value = attribute(control,kAXValueAttribute) as? NSNumber {
-                if value.boolValue == visible { return pressed }
+            result = lookup(names)
+            if case let .found(control) = result, let value = attribute(control,kAXValueAttribute) as? NSNumber {
+                if value.boolValue == visible { return }
                 if !pressed {
                     pressed = true
                     AXUIElementPerformAction(control, kAXPressAction as CFString)
@@ -99,6 +106,10 @@ enum MenuVisibility {
             }
             Thread.sleep(forTimeInterval: 0.25)
         } while Date() < deadline
-        throw pressed ? Failure.verification : Failure.control
+        if pressed { throw Failure.verification }
+        guard AXIsProcessTrusted() else { throw Failure.permission }
+        // A readable settings page may offer no switch for this app.
+        if case .noUniqueMatch = result { return }
+        throw Failure.control
     }
 }
